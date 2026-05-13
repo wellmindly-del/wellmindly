@@ -1,0 +1,180 @@
+   <td class="p-2 whitespace-nowrap text-base font-normal text-gray-900 text-center">
+                                
+                            
+                            <!-- Trigger Button
+                                <button type="button"
+                                    class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
+                                    onclick="openModal('{{ $booking->id }}')" aria-controls="modal-{{ $booking->id }}"
+                                    aria-expanded="false">
+                                    Eye icon 
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                    Details
+                                </button> -->
+
+
+
+                                <!-- Modal (initial hidden) -->
+                                <div id="modal-{{ $booking->id }}"
+                                    class="modal-root hidden fixed inset-0 z-50 flex items-center justify-center">
+                                    <!-- Backdrop -->
+                                    <div class="modal-backdrop fixed inset-0 bg-black/40 transition-opacity"
+                                        onclick="closeModal('{{ $booking->id }}')"></div>
+
+                                    <!-- Modal panel -->
+                                    <div role="dialog" aria-modal="true"
+                                        aria-labelledby="modal-title-{{ $booking->id }}"
+                                        class="modal-panel relative w-full max-w-lg mx-4 transform transition-all duration-300 scale-95 opacity-0"
+                                        id="modal-panel-{{ $booking->id }}"
+                                        onkeydown="modalKeyHandler(event, '{{ $booking->id }}')">
+
+                                        <!-- Card -->
+                                        <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+                                            <!-- Header -->
+                                            <div
+                                                class="relative bg-gradient-to-r from-blue-500 to-purple-600 rounded-t-2xl p-6 text-white">
+                                                <div class="flex justify-between items-start">
+                                                    <div class="flex justify-between items-start">
+                                                        <h3 id="modal-title-{{ $booking->id }}"
+                                                            class="text-xl font-bold">Booking Details</h3>
+                                                        <p class="text-blue-100 text-sm mt-1 ml-3">#{{ $booking->id }}</p>
+                                                    </div>
+                                                    <button type="button" aria-label="Close modal"
+                                                        class="text-white/90 hover:text-white transition-colors duration-200 p-1 rounded-full hover:bg-white/10"
+                                                        onclick="closeModal('{{ $booking->id }}')">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6"
+                                                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                                stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <!-- Content -->
+                                            <div class="p-6 space-y-6">
+                                                <!-- Service -->
+                                                <div class="space-y-2 text-sm">
+                                                <div class="flex justify-between items-center">
+                                                    <h4 class="font-semibold text-blue-900">Service Name:</h4>
+                                                    <p class="text-blue-700">{{ $booking->service->service_name ?? 'N/A' }}</p>
+                                                </div>
+
+                                                <div class="flex justify-between items-center">
+                                                    <h4 class="font-semibold text-blue-900">Service Detail:</h4>
+                                                    <p class="text-blue-700">{{ $booking->service->service_details ?? 'N/A' }}</p>
+                                                </div>
+
+                                                <div class="flex justify-between items-center">
+                                                    <h4 class="font-semibold text-blue-900">Therapist Name:</h4>
+                                                    <p class="text-blue-700">{{ $booking->therapistDetails->first_name ?? 'N/A' }}</p>
+                                                </div>
+
+                                                <div class="flex justify-between items-center">
+                                                    <h4 class="font-semibold text-blue-900">Customer Name:</h4>
+                                                    <p class="text-blue-700">{{ $booking->customer->name ?? 'N/A' }}</p>
+                                                </div>
+
+
+                                            @php
+                                                // don't use "use" inside this block; reference Carbon with fully-qualified name
+                                                $meetingSlot = $booking->meeting_slot ?? '';
+                                                $durationText = 'N/A';
+                                                $displaySlot = $meetingSlot ?: 'N/A';
+
+                                                // Find all times like "8:45 AM" in the string
+                                                preg_match_all('/\d{1,2}:\d{2}\s?[APMapm]{2}/', $meetingSlot, $matches);
+
+                                                if (!empty($matches[0]) && count($matches[0]) >= 2) {
+                                                    // take the first matched time as start, last matched time as end
+                                                    $firstTime = $matches[0][0];
+                                                    $lastTime = $matches[0][count($matches[0]) - 1];
+
+                                                    $start = \Carbon\Carbon::parse($firstTime);
+                                                    $end = \Carbon\Carbon::parse($lastTime);
+
+                                                    // if end is earlier than start (crosses midnight), add 1 day to end
+                                                    if ($end->lessThan($start)) {
+                                                        $end = $end->addDay();
+                                                    }
+
+                                                    $durationMinutes = $end->diffInMinutes($start);
+                                                    $durationText = $durationMinutes . ' minutes';
+                                                }
+                                            @endphp
+
+                                                 <div class="flex justify-between items-center">
+                                                    <h4 class="font-semibold text-blue-900">Date :</h4>
+                                                    <p class="text-blue-700"> {{ \Carbon\Carbon::parse($booking->meeting_date)->format('d M Y') }}</p>
+                                                </div>
+                                                    <div class="flex justify-between items-center">
+                                                    <h4 class="font-semibold text-blue-900">Time Slot :</h4>
+                                                    <p class="text-blue-700">  {{ $displaySlot }}</p>
+                                                </div>
+                                                     <div class="flex justify-between items-center">
+                                                    <h4 class="font-semibold text-blue-900">Duration :</h4>
+                                                    <p class="text-blue-700">{{ $durationText }}</p>
+                                                </div>
+                                                  <!-- Notes -->
+                                                @if($booking->notes)
+                                                       <div class="flex justify-between items-center">
+                                                    <h4 class="font-semibold text-blue-900">Additional Notes:</h4>
+                                                    <p class="text-blue-700">{{ $booking->notes }}</p>
+                                                </div>
+                                                 @endif
+                                            </div>                                          
+
+                                                <!-- Status -->
+                                                <div class="flex justify-center">
+                                                    <span
+                                                        class="px-6 py-3 rounded-full text-sm font-semibold shadow-sm
+                            {{ $booking->status == 'confirmed' ? 'bg-green-100 text-green-700 border border-green-200' : ($booking->status == 'rejected' ? 'bg-red-100 text-red-700 border border-red-200' : 'bg-yellow-100 text-yellow-700 border border-yellow-200') }}">
+                                                        <span class="flex items-center space-x-2">
+                                                            @if($booking->status == 'confirmed')
+                                                            <svg class="w-4 h-4" fill="currentColor"
+                                                                viewBox="0 0 20 20">
+                                                                <path fill-rule="evenodd"
+                                                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                                                    clip-rule="evenodd" />
+                                                            </svg>
+                                                            @elseif($booking->status == 'rejected')
+                                                            <svg class="w-4 h-4" fill="currentColor"
+                                                                viewBox="0 0 20 20">
+                                                                <path fill-rule="evenodd"
+                                                                    d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                                                                    clip-rule="evenodd" />
+                                                            </svg>
+                                                            @else
+                                                            <svg class="w-4 h-4" fill="currentColor"
+                                                                viewBox="0 0 20 20">
+                                                                <path fill-rule="evenodd"
+                                                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
+                                                                    clip-rule="evenodd" />
+                                                            </svg>
+                                                            @endif
+                                                            <span>{{ ucfirst($booking->status) }}</span>
+                                                        </span>
+                                                    </span>
+                                                </div>
+
+                                          
+                                            </div>
+
+                                            <!-- Footer -->
+                                            <div class="border-t border-gray-100 px-6 py-4 bg-gray-50 rounded-b-2xl">
+                                                <div class="flex justify-end space-x-3">
+                                                    <button type="button" onclick="closeModal('{{ $booking->id }}')"
+                                                        class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors duration-200 font-medium text-sm">
+                                                        Close
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>

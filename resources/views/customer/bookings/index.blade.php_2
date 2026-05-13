@@ -1,0 +1,639 @@
+@extends('customer.template.layout')
+@section('title', 'Customer Bookings')
+@section('main')
+
+    <!-- Font Awesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif !important;
+        }
+
+        /* Override Global Table Styles & Fix Persistence */
+        #customer-bookings-table tbody,
+        .dataTable-table tbody {
+            background: transparent !important;
+        }
+
+        /* Ensure row styling persists */
+        #customer-bookings-table tr,
+        .dataTable-table tr {
+            background-color: transparent;
+        }
+
+        #customer-bookings-table tr:hover,
+        .dataTable-table tr:hover {
+            background-color: #eef2ff !important;
+            /* indigo-50 */
+        }
+
+        /* Customizing Simple Datatables Elements */
+        .dataTable-input {
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            outline: none;
+            transition: all 0.2s;
+            margin-left: 0 !important;
+        }
+
+        .dataTable-input:focus {
+            border-color: #0891b2;
+            box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.1);
+        }
+
+        .dataTable-selector {
+            padding: 6px 24px 6px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            background-color: white;
+        }
+
+        .dataTable-pagination a {
+            color: #374151;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            margin: 0 2px;
+            font-size: 0.875rem;
+        }
+
+        .dataTable-pagination a:hover {
+            background-color: #f3f4f6;
+        }
+
+        .dataTable-pagination .active a,
+        .dataTable-pagination .active a:hover {
+            background-color: #0891b2;
+            color: white;
+        }
+
+        /* Modal Styles */
+        .modal-root.show {
+            display: flex !important;
+        }
+
+        .modal-panel.show {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .modal-panel {
+            transform: scale(.95);
+            opacity: 0;
+        }
+
+        /* Modern Modal Styling */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            animation: slideIn 0.3s ease-out;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            background: #16C0E3;
+            /* Cyan-500 equivalent */
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+        }
+
+        .modal-header h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 1.25rem;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .badge-bubble {
+            position: absolute;
+            background: #f43f5e;
+            color: #fff;
+            font-size: 10px;
+            padding: 0 5px;
+            border-radius: 999px;
+            font-weight: 700;
+            min-width: 18px;
+            text-align: center;
+            top: -6px;
+            right: -6px;
+            line-height: 16px;
+        }
+
+        .form-control {
+            width: 100%;
+            border: 1px solid #d1d5db;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: #f9fafb;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus {
+            border-color: #16C0E3;
+            background: #fff;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(22, 192, 227, 0.1);
+        }
+
+        .btn-primary-custom {
+            background: #0891b2;
+            /* Cyan-600 */
+            color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-primary-custom:hover {
+            background: #06b6d4;
+        }
+
+        .btn-secondary-custom {
+            background: #e5e7eb;
+            color: #374151;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary-custom:hover {
+            background: #d1d5db;
+        }
+
+        .btn-danger-custom {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-danger-custom:hover {
+            background: #fecaca;
+        }
+
+        /* Toolbar Styling */
+        #downloadtools {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .tool-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #4b5563;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .tool-btn:hover {
+            background-color: #f9fafb;
+            color: #4f46e5;
+            border-color: #4f46e5;
+        }
+    </style>
+
+    <body class="bg-gray-50 font-poppins">
+
+        @include('customer.template.marquee')
+        @include('customer.template.sidebar')
+
+        <div id="main-content" class="h-full w-full bg-gray-50 relative overflow-y-auto lg:ml-64">
+            <main>
+
+                <div
+                    class="p-4 pb-0 bg-white block sm:flex items-center justify-between border-b border-gray-200 lg:mt-1 shadow-sm">
+                    <div class="mb-1 w-full">
+                        <div class="mb-4 mt-2 flex items-center justify-between">
+                            <nav class="flex" aria-label="Breadcrumb">
+                                <ol class="inline-flex items-center">
+                                    <li class="inline-flex items-center">
+                                        <a href="{{ route('customer.dashboard') }}"
+                                            class="text-gray-500 hover:text-cyan-600 inline-flex items-center text-sm font-medium transition-colors">
+                                            <i class="fa-solid fa-house mr-2.5 text-base"></i>
+                                            Home
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <div class="flex items-center">
+                                            <i class="fa-solid fa-chevron-right text-gray-400 mx-2 text-xs"></i>
+                                            <span class="text-gray-400 ml-1 md:ml-2 text-sm font-medium"
+                                                aria-current="page">Bookings List</span>
+                                        </div>
+                                    </li>
+                                </ol>
+                            </nav>
+                            <div class="text-end">
+
+                                <div class="flex items-center space-x-2 sm:space-x-3 ml-auto mx-0">
+                                    <a href="javascript:void(0)" onclick="openfilterModal()" title="Filter" type="button"
+                                        class="relative bg-cyan-600 hover:bg-cyan-700 text-white focus:ring-4 focus:ring-cyan-200 font-medium inline-flex items-center justify-center rounded-lg text-sm px-4 py-2 shadow-md transition-all">
+                                        <i class="fa-solid fa-filter mr-2"></i>
+                                        <span>Filter</span>
+                                        <span id="filter_countd" class="badge-bubble">0</span>
+                                    </a>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        @if($errors->any())
+                            <div class="max-w-4xl mx-auto mt-4">
+                                <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded shadow-sm">
+                                    <ul class="list-disc list-inside">
+                                        @foreach($errors->all() as $error)
+                                            <li>{{ $error }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            </div>
+                        @endif
+
+                        @if (session('success'))
+                            <div id="successid" x-data="{ show: true }" x-init="setTimeout(() => show = false, 3000)"
+                                x-show="show"
+                                class="fixed top-6 right-6 z-50 bg-green-500 text-white px-6 py-4 rounded-lg shadow-xl flex items-center gap-3 transform transition-all duration-500">
+                                <i class="fa-solid fa-circle-check text-xl"></i>
+                                <span class="font-semibold">{{ session('success') }}</span>
+                            </div>
+                        @endif
+
+                        @if (session('error'))
+                            <div class="max-w-4xl mx-auto mt-4">
+                                <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded shadow-sm">
+                                    {{ session('error') }}
+                                </div>
+                            </div>
+                        @endif
+
+                        <div class="sm:flex">
+                            @include('therapist.service.table.search')
+                        </div>
+                    </div>
+                </div>
+
+                <div id="service-data" class="p-4">
+                    @include('customer.bookings.table')
+                </div>
+
+            </main>
+
+            <!-- =================== MODAL START =================== -->
+            <div class="modal" id="filterModal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 id="modalDate">Filter Bookings</h2>
+                        <button class="close-btn" id="closeModal" onclick="hideModal()">&times;</button>
+                    </div>
+
+                    <div class="modal-body">
+                        <form id="filterForm" method="POST">
+                            @csrf
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="col-span-2 sm:col-span-1">
+                                    <label class="block text-sm font-semibold text-gray-700 mb-1">From Date</label>
+                                    <input type="date" id="from_date" name="from_date" class="form-control">
+                                </div>
+                                <div class="col-span-2 sm:col-span-1">
+                                    <label class="block text-sm font-semibold text-gray-700 mb-1">To Date</label>
+                                    <input type="date" id="to_date" name="to_date" class="form-control">
+                                </div>
+
+                                <div class="col-span-2">
+                                    <label class="block text-sm font-semibold text-gray-700 mb-1">Select Service</label>
+                                    <select id="service_id" name="service_id" class="form-control">
+                                        <option value="">-- All Services --</option>
+                                        @foreach($services as $service)
+                                            <option value="{{$service->serviceDetails->customer_id ?? ''}}">
+                                                {{$service->serviceDetails->service_name ?? 'Unknown Service'}}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <div class="col-span-2">
+                                    <label class="block text-sm font-semibold text-gray-700 mb-1">Status</label>
+                                    <select id="status" name="status" class="form-control">
+                                        <option value="">-- All Statuses --</option>
+                                        @foreach(['pending' => 'Pending', 'confirmed' => 'Confirmed', 'rejected' => 'Rejected', 'paid' => 'Paid', 'completed' => 'Completed'] as $key => $value)
+                                            <option value="{{$key}}">{{$value}}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-between items-center mt-6 pt-4 border-t border-gray-100">
+                                <button type="button" id="cancelEvent" onclick="hideModal()"
+                                    class="btn-secondary-custom">Cancel</button>
+                                <div class="flex gap-2">
+                                    <button type="button" id="resetevent" class="btn-danger-custom">Reset</button>
+                                    <button type="submit" id="saveEvent"
+                                        class="btn-primary-custom shadow-lg shadow-cyan-600/30">Apply Filter</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+@endsection
+
+        @section('jsscript')
+            <!-- Include SimpleDataTables library via CDN if not already in layout -->
+            <script src="https://cdn.jsdelivr.net/npm/simple-datatables@latest" type="text/javascript"></script>
+
+            <!-- Export Libraries (Loaded dynamically or assumed from metadata) -->
+            <script src="{{asset('public/admin/pdf/papaparse.min.js')}}"></script>
+            <script src="{{asset('public/admin/pdf/jspdf.umd.min.js')}}"></script>
+            <script src="{{asset('public/admin/pdf/jspdf.plugin.autotable.min.js')}}"></script>
+            <script src="{{asset('public/admin/pdf/xlsx.full.min.js')}}"></script>
+
+            <script>
+                let myDataTable;
+
+                // --- Export Utility Functions (Scoped to avoid global conflicts) ---
+                const ExportUtils = {
+                    csvCallback: function (tableEl) {
+                        const rows = Array.from(tableEl.querySelectorAll("tr"))
+                            .map(row => Array.from(row.querySelectorAll("th, td")).map(cell => cell.innerText));
+                        const csv = Papa.unparse(rows);
+                        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+                        const a = document.createElement("a");
+                        a.href = URL.createObjectURL(blob);
+                        a.download = "bookings_table.csv";
+                        a.click();
+                    },
+
+                    pdfCallback: function (tableEl) {
+                        const { jsPDF } = window.jspdf;
+                        const doc = new jsPDF();
+                        const headers = Array.from(tableEl.querySelectorAll('thead th')).map(th => th.innerText);
+                        const rows = Array.from(tableEl.querySelectorAll('tbody tr')).map(tr =>
+                            Array.from(tr.querySelectorAll('td')).map(td => td.innerText)
+                        );
+                        doc.autoTable({
+                            head: [headers],
+                            body: rows,
+                            startY: 20,
+                            styles: { fontSize: 8 },
+                            headStyles: { fillColor: [79, 70, 229], textColor: 255 } // Indigo-600
+                        });
+                        doc.save('bookings_table.pdf');
+                    },
+
+                    excelCallback: function (tableEl) {
+                        const wb = XLSX.utils.book_new();
+                        const ws_data = [
+                            Array.from(tableEl.querySelectorAll('thead th')).map(th => th.innerText),
+                            ...Array.from(tableEl.querySelectorAll('tbody tr')).map(tr =>
+                                Array.from(tr.querySelectorAll('td')).map(td => td.innerText)
+                            )
+                        ];
+                        const ws = XLSX.utils.aoa_to_sheet(ws_data);
+                        XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+                        XLSX.writeFile(wb, "bookings_table.xlsx");
+                    },
+
+                    printCallback: function (tableEl) {
+                        const newWin = window.open("");
+                        newWin.document.write("<html><head><title>Print Table</title>");
+                        newWin.document.write('<style>table{border-collapse:collapse;width:100%;font-family:sans-serif;} th, td{border:1px solid #ddd;padding:8px;} th{background:#4f46e5;color:#fff;}</style>');
+                        newWin.document.write("</head><body>");
+                        newWin.document.write(tableEl.outerHTML);
+                        newWin.document.write("</body></html>");
+                        newWin.document.close();
+                        newWin.print();
+                    }
+                };
+
+                function reinisializetable() {
+                    const tableEl = document.getElementById("customer-bookings-table");
+
+                    if (tableEl && typeof simpleDatatables.DataTable !== 'undefined') {
+                        // Destroy existing instance if it exists
+                        if (myDataTable) {
+                            myDataTable.destroy();
+                            // Also remove old toolbar if it exists to prevent extras
+                            const oldToolbar = document.getElementById('downloadtools');
+                            if (oldToolbar) oldToolbar.remove();
+                        }
+
+                        // Create Toolbar Container
+                        const toolbar = document.createElement("div");
+                        toolbar.className = "flex flex-wrap gap-2 mb-4";
+                        toolbar.id = "downloadtools";
+
+                        // Helper to create modern buttons
+                        function createBtn(iconClass, label, callback) {
+                            const btn = document.createElement("button");
+                            btn.className = "tool-btn";
+                            btn.innerHTML = `<i class="${iconClass}"></i> <span>${label}</span>`;
+                            btn.addEventListener("click", () => callback(tableEl));
+                            return btn;
+                        }
+
+                        // Add Buttons
+                        toolbar.appendChild(createBtn('fa-solid fa-file-csv', 'CSV', ExportUtils.csvCallback));
+                        toolbar.appendChild(createBtn('fa-solid fa-file-excel', 'Excel', ExportUtils.excelCallback));
+                        toolbar.appendChild(createBtn('fa-solid fa-file-pdf', 'PDF', ExportUtils.pdfCallback));
+                        toolbar.appendChild(createBtn('fa-solid fa-print', 'Print', ExportUtils.printCallback));
+
+                        // Insert toolbar BEFORE the table wrapper (simple-datatables wraps table in .dataTable-wrapper)
+                        // But since we are initializing, we can insert it before the table element first, 
+                        // and simple-datatable might move it inside wrapper. Let's insert it before the table.
+                        // Ideally, we want it above the "Search" bar which simple-datatables creates.
+
+                        // Initialize DataTable
+                        myDataTable = new simpleDatatables.DataTable(tableEl, {
+                            searchable: true,
+                            fixedHeight: false,
+                            perPageSelect: [10, 25, 50, 100],
+                            perPage: 10,
+                        });
+
+                        // Append toolbar to the top of the wrapper created by simple-datatables
+                        setTimeout(() => {
+                            const wrapper = tableEl.closest('.dataTable-wrapper');
+                            if (wrapper) {
+                                const topContainer = wrapper.querySelector('.dataTable-top');
+                                if (topContainer) {
+                                    // Insert after search/dropdown or at the beginning of top container
+                                    // Let's insert it as a separate block inside the wrapper, above dataTable-top
+                                    wrapper.insertBefore(toolbar, topContainer);
+                                } else {
+                                    wrapper.insertBefore(toolbar, wrapper.firstChild);
+                                }
+                            }
+                        }, 100);
+                    }
+                }
+
+                // Initialize on page load
+                document.addEventListener("DOMContentLoaded", function () {
+                    reinisializetable();
+                });
+
+                function openfilterModal() {
+                    document.getElementById('filterModal').classList.add('active');
+                }
+
+                function hideModal() {
+                    document.getElementById('filterModal').classList.remove('active');
+                }
+
+                var filterForm = document.getElementById('filterForm');
+                var saveEvent = document.getElementById('saveEvent');
+                var resetform = document.getElementById('resetevent');
+
+                if (resetform) {
+                    resetform.addEventListener("click", function (e) {
+                        filterForm.reset();
+                        saveEvent.click();
+                    });
+                }
+
+                if (filterForm) {
+                    filterForm.addEventListener("submit", async function (e) {
+                        e.preventDefault();
+
+                        // Loading state
+                        const btn = document.getElementById('saveEvent');
+                        const originalText = btn.innerText;
+                        btn.innerText = 'Filtering...';
+                        btn.disabled = true;
+
+                        const fd = new FormData(e.target);
+                        const url = '{{ route('bookingsd.filters') }}';
+
+                        try {
+                            const res = await fetch(url, {
+                                method: 'POST',
+                                headers: {
+                                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                },
+                                body: fd
+                            });
+
+                            const data = await res.json();
+                            if (data.data) {
+                                document.getElementById('service-data').innerHTML = data.data.viewdata;
+
+                                const countBadge = document.getElementById('filter_countd');
+                                if (countBadge) countBadge.innerHTML = data.data.count;
+
+                                reinisializetable(); // Re-bind datatable to new HTML and re-add toolbar
+
+                                hideModal();
+                            }
+
+                        } catch (error) {
+                            console.error("Error:", error);
+                        } finally {
+                            btn.innerText = originalText;
+                            btn.disabled = false;
+                        }
+                    });
+                }
+
+                document.addEventListener('DOMContentLoaded', function () {
+                    setTimeout(function () {
+                        const el = document.getElementById('successid');
+                        const el2 = document.getElementById('errorid');
+                        if (el) el.style.display = 'none';
+                        if (el2) el2.style.display = 'none';
+                    }, 5000);
+                });
+            </script>
+        @endsection

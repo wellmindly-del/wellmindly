@@ -1,0 +1,289 @@
+<div class="flex flex-col">
+    <div class="overflow-x-auto rounded-lg shadow-lg">
+        <div class="align-middle inline-block min-w-full">
+            <div class="overflow-hidden border border-gray-200 rounded-lg">
+                <table class="min-w-full divide-y divide-gray-200" id="customer-bookings-table">
+                    <thead class="bg-indigo-600">
+                        <tr>
+                            <th scope="col" class="px-4 py-3 text-center text-xs font-bold text-white uppercase tracking-wider">
+                                SR. NO.
+                            </th>
+                            <th scope="col" class="px-4 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
+                                Therapist Name
+                            </th>
+                            <th scope="col" class="px-4 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
+                                Service Name
+                            </th>
+                            <th scope="col" class="px-4 py-3 text-center text-xs font-bold text-white uppercase tracking-wider">
+                                Appointment Date
+                            </th>
+                            <th scope="col" class="px-4 py-3 text-center text-xs font-bold text-white uppercase tracking-wider">
+                                Time
+                            </th>
+                            <th scope="col" class="px-4 py-3 text-center text-xs font-bold text-white uppercase tracking-wider">
+                                Status
+                            </th>
+                            <th scope="col" class="px-4 py-3 text-center text-xs font-bold text-white uppercase tracking-wider">
+                                Action
+                            </th>
+                        </tr>
+                    </thead>
+              
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        @if(isset($bookings) && count($bookings) > 0)
+                            @foreach($bookings as $booking)
+                            <tr class="hover:bg-indigo-50 transition-colors duration-200">
+                                
+                                <td class="px-4 py-4 whitespace-nowrap text-center text-sm font-medium text-gray-700">
+                                    {{ $loop->iteration }}
+                                </td>
+
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-700">
+                                    <div class="flex items-center">
+                                        <div class="h-8 w-8 rounded-full bg-cyan-100 flex items-center justify-center text-cyan-600 mr-3 font-bold text-xs uppercase">
+                                            {{ substr($booking->therapistDetails->first_name ?? 'T', 0, 1) }}
+                                        </div>
+                                        <span class="font-medium text-gray-900" 
+                                              title="{{ $booking->customer->name ?? 'No description' }}">
+                                            {{ $booking->therapistDetails->first_name ?? 'N/A' }}
+                                        </span>
+                                    </div>
+                                </td>
+                                
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-600">
+                                    <span class="px-2 py-1 bg-gray-100 rounded text-xs font-medium text-gray-600 border border-gray-200">
+                                        {{ $booking->service->service_name ?? 'N/A' }}
+                                    </span>
+                                </td>
+                                
+                                <td class="px-4 py-4 whitespace-nowrap text-center text-sm text-gray-600">
+                                    {{ $booking->meeting_date ? \Carbon\Carbon::parse($booking->meeting_date)->format('M d, Y') : 'N/A' }}
+                                </td>
+                                
+                                <td class="px-4 py-4 whitespace-nowrap text-center text-sm font-medium text-gray-700">
+                                    {{ $booking->meeting_slot ?? 'N/A' }}
+                                </td>
+                                
+                                @php
+                                    $status = $booking->status ?? 'pending';
+                                    $statusColors = [
+                                        'pending' => 'bg-yellow-100 text-yellow-800 border-yellow-200',
+                                        'confirmed' => 'bg-green-100 text-green-800 border-green-200',
+                                        'paid' => 'bg-blue-100 text-blue-800 border-blue-200',
+                                        'rejected' => 'bg-red-100 text-red-800 border-red-200',
+                                        'completed' => 'bg-cyan-100 text-cyan-800 border-cyan-200',
+                                    ];
+                                    $statusLabel = ucfirst($status);
+                                    $statusColor = $statusColors[$status] ?? 'bg-gray-100 text-gray-800 border-gray-200';
+                                    
+                                    // Check zoom meeting
+                                    $zoomMeeting = $booking->zoommetting ?? $booking->zoomMeeting ?? $booking->zoom_meeting ?? null;
+                                @endphp
+                        
+                                <td class="px-4 py-4 whitespace-nowrap text-center">
+                                    <div class="flex flex-col items-center gap-2">
+                                        <span class="px-3 py-1 rounded-full text-xs font-bold border {{ $statusColor }}">
+                                            {{ $statusLabel }}
+                                        </span>
+                                        
+                                        <!-- Actions based on status -->
+                                        <div class="flex gap-2">
+                                            @if($status == 'confirmed')
+                                                <a href="{{ route('razorpay.payment', ['code' => encryptId($booking->id)]) }}" 
+                                                   class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold bg-green-600 text-white rounded hover:bg-green-700 transition shadow-sm">
+                                                    <i class="fa-solid fa-credit-card"></i> Pay Now
+                                                </a>
+                                            @endif
+                                            
+                                            @if($status == 'paid')
+                                                <div id="meeting-section-{{ $booking->id }}">
+                                                    @if($zoomMeeting && $zoomMeeting->join_url)
+                                                        <a target="_blank" href="{{ $zoomMeeting->join_url }}"
+                                                           class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold bg-blue-600 text-white rounded hover:bg-blue-700 transition shadow-sm">
+                                                            <i class="fa-solid fa-video"></i> Join Now
+                                                        </a>
+                                                    @else
+                                                        <button onclick="setupAndJoinMeeting({{ $booking->id }})"
+                                                                class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold bg-indigo-600 text-white rounded hover:bg-indigo-700 transition shadow-sm">
+                                                            <i class="fa-solid fa-video"></i> Setup
+                                                        </button>
+                                                    @endif
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </td>
+                                
+                                <td class="px-4 py-4 whitespace-nowrap text-center">
+                                    <a href="{{ route('cook.booking.details', $booking->id) }}" 
+                                       class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                       title="View Details">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+                                </td>
+
+                            </tr>
+                            @endforeach
+                        @else
+                            <tr>
+                                <td colspan="7" class="px-4 py-8 text-center text-gray-500 bg-gray-50">
+                                    <div class="flex flex-col items-center justify-center">
+                                        <i class="fa-regular fa-folder-open text-4xl text-gray-300 mb-2"></i>
+                                        <p class="text-sm font-medium">No bookings found</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endif
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{asset('public/assets/js/sweetalert2@11.js')}}"></script>
+
+<!-- Scripts for functionality -->
+<script>
+    // Status update logic (Generic)
+    $(document).on('change', '.booking-status', function () {
+        let bookingId = $(this).data('id');
+        let status = $(this).val();
+        let select = $(this);
+
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "Change booking status to '" + status + "'?",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#4F46E5',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, change it!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: "{{ route('booking.update.status') }}",
+                    type: "POST",
+                    data: {
+                        _token: "{{ csrf_token() }}",
+                        id: bookingId,
+                        status: status
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            const Toast = Swal.mixin({
+                                toast: true,
+                                position: 'top-end',
+                                showConfirmButton: false,
+                                timer: 3000,
+                                timerProgressBar: true
+                            });
+                            Toast.fire({
+                                icon: 'success',
+                                title: 'Status updated successfully'
+                            });
+                        } else {
+                            Swal.fire('Error!', 'Failed to update status.', 'error');
+                        }
+                    },
+                    error: function (xhr) {
+                        Swal.fire('Error!', 'Something went wrong.', 'error');
+                    }
+                });
+            } else {
+                select.val(select.data('old') || "{{ $booking->status??'' }}");
+            }
+        });
+    });
+
+    $(document).on('focus', '.booking-status', function () {
+        $(this).data('old', $(this).val());
+    });
+</script>
+
+<script>
+function createMeetingNow(bookingId) {
+    Swal.fire({
+        title: 'Create Meeting Link?',
+        text: 'Generate Zoom meeting link?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#4F46E5', 
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, create it!'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            $.ajax({
+                url: "/booking/create-meeting", 
+                type: "POST",
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    booking_id: bookingId
+                },
+                success: function (response) {
+                    if (response.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Success!',
+                            text: 'Meeting link created!',
+                            timer: 2000,
+                            showConfirmButton: false
+                        }).then(() => {
+                            location.reload(); 
+                        });
+                    } else {
+                        Swal.fire('Error!', response.message, 'error');
+                    }
+                }
+            });
+        }
+    });
+}
+</script>
+
+<script>
+function setupAndJoinMeeting(bookingId) {
+    Swal.fire({
+        title: 'Creating Meeting...',
+        text: 'Please wait, setting up Zoom meeting.',
+        icon: 'info',
+        showCancelButton: false,
+        showConfirmButton: false,
+        allowOutsideClick: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+    
+    $.ajax({
+        url: "/booking/create-meeting",
+        type: "POST",
+        data: {
+            _token: "{{ csrf_token() }}",
+            booking_id: bookingId
+        },
+        success: function (response) {
+            if (response.success && response.join_url) {
+                Swal.close();
+                window.open(response.join_url, '_blank');
+                
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Meeting Created!',
+                    text: 'Opening Zoom...',
+                    timer: 1500,
+                    showConfirmButton: false
+                }).then(() => {
+                    location.reload();
+                });
+                
+            } else {
+                Swal.fire('Error!', response.message || 'Failed to create meeting.', 'error');
+            }
+        },
+        error: function (xhr) {
+            Swal.fire('Error!', 'Something went wrong.', 'error');
+        }
+    });
+}
+</script>

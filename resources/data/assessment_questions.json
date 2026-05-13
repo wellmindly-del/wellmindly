@@ -1,0 +1,22 @@
+[
+    {
+        "id": 1,
+        "question": "How often have you felt anxious in the past week?",
+        "options": [
+            {"text":"Never","value":0},
+            {"text":"Sometimes","value":1},
+            {"text":"Often","value":2},
+            {"text":"Always","value":3}
+        ]
+    },
+    {
+        "id": 2,
+        "question": "How often have you felt sad or down?",
+        "options": [
+            {"text":"Never","value":0},
+            {"text":"Sometimes","value":1},
+            {"text":"Often","value":2},
+            {"text":"Always","value":3}
+        ]
+    }
+]

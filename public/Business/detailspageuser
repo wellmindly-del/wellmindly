@@ -1,0 +1,103 @@
+<main class="p-12">
+        
+
+        <div class="bg-white shadow rounded-lg p-8 ml-10 mr-10 space-y-7">
+		<h1 class=" font-bold text--200 hover:text-black-900 text-center mb-5">Booking Details</h1>
+            <div class="flex justify-between">
+                <h4 class="  text-black-500">Client Name:</h4>
+                <p class="font-bold text-gray-700">{{ $booking->customer->name ?? 'N/A' }}</p>
+            </div>
+
+            <div class="flex justify-between">
+                <h4 class="  text-black-500">Service Name:</h4>
+                <p class="font-bold text-gray-700">{{ $booking->service->service_name ?? 'N/A' }}</p>
+            </div>
+
+            <div class="flex justify-between">
+                <h4 class="  text-black-500">Therapist:</h4>
+                <p class="font-bold text-gray-700">{{ $booking->therapistDetails->first_name ?? 'N/A' }}</p>
+            </div>
+
+            <div class="flex justify-between items-center">
+                <h4 class=" text-black-500">Customer Name:</h4>
+                <p class="font-bold text-gray-700">{{ $booking->customer->name ?? 'N/A' }}</p>
+            </div>
+
+            <div class="flex justify-between">
+                <h4 class="text-black-500">Booking Date:</h4>
+                <p class="font-bold text-gray-700">{{ \Carbon\Carbon::parse($booking->created_at)->format('d M Y') }}</p>
+            </div>
+			
+			<div class="flex justify-between">
+                <h4 class="text-black-500">Appointment Date:</h4>
+                <p class="font-bold text-gray-700">{{ \Carbon\Carbon::parse($booking->meeting_date)->format('d M Y') }}</p>
+            </div>
+
+            <div class="flex justify-between">
+                <h4 class=" text-black-500">Time Slot:</h4>
+                <p class="font-bold text-gray-700">{{ $booking->meeting_slot ?? 'N/A' }}</p>
+            </div>
+
+           <!-- <div class="flex justify-between">
+                <h4 class=" text-black-500">Status:</h4>
+                <span class="px-4 py-2 rounded-full text-sm font-semibold shadow-sm
+                    {{ $booking->status == 'confirmed' ? 'bg-green-100 text-green-700' :
+                       ($booking->status == 'rejected' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700') }}">
+                    {{ ucfirst($booking->status) }}
+                </span>
+            </div>-->
+			
+	
+    <div class="flex justify-between">
+    <h4 class=" text-black-500">Status:</h4>
+
+    @if($displayStatus === "pay_now")
+        <span class="px-4 py-2 rounded-full text-sm font-semibold shadow-sm bg-blue-100 text-blue-700">
+            Pay Now
+        </span>
+    @else
+        <span class="px-4 py-2 rounded-full text-sm font-semibold shadow-sm
+            {{ $displayStatus == 'confirmed' ? 'bg-green-100 text-green-700' :
+               ($displayStatus == 'rejected' ? 'bg-red-100 text-red-700' :
+               'bg-yellow-100 text-yellow-700') }}">
+
+            {{ ucfirst($displayStatus) }}
+        </span>
+    @endif
+</div>
+
+
+
+            @if($booking->notes)
+            <div class="flex justify-between">
+                <h4 class=" text-black-500">Notes:</h4>
+                <p class="font-bold text-gray-900">{{ $booking->notes }}</p>
+            </div>
+            @endif
+
+            @if($booking->coupon_id)
+            <div class="flex justify-between">
+                <h4 class=" text-black-500">Coupan Used:</h4>
+                <p class="font-bold text-black-900">{{ $booking->coupon_id }}</p>
+            </div>
+            @endif
+
+         @if(isset($booking->zoommetting))
+            <div class="flex justify-between">
+                    <h4 class=" text-black-500">Meeting Link:</h4>
+                    <p class="font-bold text-blue-900"><a target="_blank" href="{{ $booking->zoommetting->start_url }}"> Click To Start The Meeting</a></p>
+            </div>
+         @endif
+            
+
+        </div>
+
+        <!-- 🔙 Back Button -->
+        <div class="mt-6 text-right">
+            <a href="{{ url()->previous() }}"
+               class="inline-block bg-blue-500 hover:bg-blue-900 text-white font-semibold px-6 py-2 rounded-full shadow-md transition">
+               ← Back
+            </a>
+        </div>
+        
+    </main>

@@ -1,0 +1,750 @@
+/* ============================================
+   RESPONSIVE STYLES - WellMindly
+   Desktop-first approach: style.css has base desktop styles.
+   This file handles tablet and mobile adaptations.
+   ============================================ */
+
+/* ── Offcanvas Sidebar (mobile only, below lg) ── */
+@media (max-width: 991.98px) {
+  .offcanvas {
+    max-width: 300px;
+    background: #fff;
+    border-left: 1px solid #eee;
+    box-shadow: -6px 0 24px rgba(0, 0, 0, 0.1);
+  }
+
+  .offcanvas-header {
+    padding: 20px 20px 12px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .offcanvas-header .wm-logo-image {
+    width: 110px;
+  }
+
+  .offcanvas-body {
+    padding: 16px 20px;
+  }
+
+  .offcanvas-body .navbar-nav {
+    gap: 0 !important;
+  }
+
+  .offcanvas-body .navbar-nav .nav-link {
+    font-size: 16px;
+    font-weight: 500;
+    color: #3a3d4a;
+    padding: 14px 0;
+    border-bottom: 1px solid #f4f4f4;
+    transition: color 0.2s;
+  }
+
+  .offcanvas-body .navbar-nav .nav-link:hover {
+    color: var(--purple);
+  }
+
+  .offcanvas-body .nav-btn-login {
+    margin-top: 20px;
+  }
+
+  .offcanvas-body .nav-btn-login .nav-link {
+    border: 1.5px solid #3a3d4a !important;
+    border-radius: 999px !important;
+    text-align: center;
+    justify-content: center;
+    padding: 12px 20px !important;
+    font-weight: 500;
+  }
+
+  .offcanvas-body .nav-btn-started {
+    margin-top: 10px;
+  }
+
+  .offcanvas-body .nav-btn-started .nav-link {
+    background: var(--orange) !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 999px !important;
+    text-align: center;
+    justify-content: center;
+    padding: 12px 20px !important;
+    font-weight: 600;
+  }
+
+  .offcanvas-body .dropdown-menu {
+    border: none;
+    box-shadow: none;
+    padding-left: 16px;
+  }
+}
+
+/* On desktop (lg+), offcanvas behaves as normal navbar */
+@media (min-width: 992px) {
+  .offcanvas {
+    position: static !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    visibility: visible !important;
+    display: flex !important;
+    flex-grow: 1;
+  }
+
+  .offcanvas-header {
+    display: none !important;
+  }
+
+  .offcanvas-body {
+    padding: 0;
+    display: flex;
+    flex-grow: 1;
+  }
+
+  .offcanvas-backdrop {
+    display: none !important;
+  }
+}
+
+/* ── XL screens (≤1199.98px) ── */
+@media (max-width: 1199.98px) {
+  .wm-logo-image {
+    width: 130px;
+  }
+
+  .navbar-nav .nav-link {
+    font-size: 15px;
+    padding: 6px 14px;
+  }
+
+  .nav-btn-login .nav-link,
+  .nav-btn-started .nav-link {
+    padding: 7px 22px !important;
+    font-size: 15px;
+  }
+
+  .hero-title {
+    font-size: 50px;
+  }
+
+  .hero-copy {
+    font-size: 16px;
+  }
+
+  .highlight-banner {
+    font-size: 36px;
+  }
+
+  .student-card h3,
+  .alone-card h3 {
+    font-size: 32px;
+  }
+
+  .vision-copy h2 {
+    font-size: 44px;
+  }
+
+  .vision-copy p {
+    font-size: 22px;
+  }
+
+  .safety h2 {
+    font-size: 46px;
+  }
+
+  .footer-right h3 {
+    font-size: 40px;
+  }
+}
+
+/* ── Tablet landscape / small desktop (≤991.98px) ── */
+@media (max-width: 991.98px) {
+  .page-wrap {
+    padding: 0 16px 40px;
+  }
+
+  .wm-nav {
+    padding: 20px 0;
+  }
+
+  .wm-logo-image {
+    width: 120px;
+  }
+
+  .navbar-nav {
+    padding-top: 12px;
+    gap: 0 !important;
+  }
+
+  .navbar-nav .nav-link {
+    font-size: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .nav-btn-login,
+  .nav-btn-started {
+    margin-top: 8px;
+  }
+
+  .nav-btn-login .nav-link {
+    justify-content: center;
+    width: 100%;
+    padding: 10px 28px !important;
+  }
+
+  .nav-btn-started .nav-link {
+    justify-content: center;
+    width: 100%;
+    padding: 10px 28px !important;
+  }
+
+  .hero {
+    padding: 16px 0 24px;
+  }
+
+  .hero .row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .hero .col-lg-6:first-child {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero .col-lg-6:last-child {
+    order: -1;
+    margin-bottom: 24px;
+  }
+
+  .hero-title {
+    font-size: 46px;
+    max-width: 100%;
+    text-align: center;
+  }
+
+  .hero-copy {
+    max-width: 100%;
+    font-size: 16px;
+    text-align: center;
+    margin: 0 auto 28px;
+  }
+
+  .hero-art-wrap {
+    height: auto;
+    justify-content: center;
+    margin-top: 16px;
+  }
+
+  .illustration-placeholder {
+    justify-content: center;
+  }
+
+  .illustration-placeholder img {
+    max-width: 450px;
+  }
+
+  .highlight-banner {
+    font-size: 30px;
+    padding: 16px 18px;
+    margin: 0 0 28px;
+    border-radius: 16px;
+  }
+
+  .card-row {
+    margin-bottom: 28px;
+  }
+
+  .student-card h3,
+  .alone-card h3 {
+    font-size: 30px;
+  }
+
+  .alone-placeholder {
+    min-height: 180px;
+  }
+
+  .vision-band {
+    padding: 36px 0;
+  }
+
+  .vision-inner {
+    padding: 0 16px;
+  }
+
+  .vision-placeholder img {
+    height: 360px;
+  }
+
+  .vision-copy {
+    text-align: center;
+    margin-top: 16px;
+  }
+
+  .vision-copy h2 {
+    font-size: 40px;
+  }
+
+  .vision-copy p {
+    margin: 0 auto;
+    font-size: 20px;
+    max-width: 100%;
+  }
+
+  .safety {
+    padding: 36px 0;
+  }
+
+  .safety h2 {
+    font-size: 40px;
+  }
+
+  .safety p {
+    font-size: 17px;
+    max-width: 100%;
+  }
+
+  .ethics-list {
+    max-width: 100%;
+  }
+
+  .ethics-item {
+    padding: 16px 22px;
+    font-size: 16px;
+  }
+
+  .footer-card {
+    padding: 26px;
+  }
+
+  .footer-right {
+    min-height: 280px;
+  }
+
+  .footer-right h3 {
+    font-size: 36px;
+  }
+
+  .footer-right .btn {
+    font-size: 15px;
+    height: 46px;
+  }
+}
+
+/* ── Tablet portrait (≤767.98px) ── */
+@media (max-width: 767.98px) {
+  .page-wrap {
+    padding: 0 14px 32px;
+  }
+
+  .wm-logo-image {
+    width: 110px;
+  }
+
+  .hero {
+    padding: 32px 0 20px;
+  }
+
+  .hero-title {
+    font-size: 38px;
+  }
+
+  .hero-copy {
+    font-size: 15px;
+    margin: 0 auto 24px;
+  }
+
+  .btn-primary-pill {
+    width: 100%;
+    height: 50px;
+    font-size: 16px;
+  }
+
+  .btn-primary-pill {
+    width: 100%;
+    height: 50px;
+    font-size: 16px;
+  }
+
+  .hero-art-wrap {
+    height: auto;
+    justify-content: center;
+  }
+
+  .illustration-placeholder {
+    overflow: visible;
+    justify-content: center;
+    height: auto;
+  }
+
+  .illustration-placeholder img {
+    max-width: 400px;
+    height: auto;
+  }
+
+  .highlight-banner {
+    font-size: 24px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    margin: 0 0 24px;
+  }
+
+  .student-card,
+  .alone-card {
+    border-radius: 20px;
+    padding: 24px 20px;
+  }
+
+  .student-card h3,
+  .alone-card h3 {
+    font-size: 28px;
+  }
+
+  .student-card p {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .student-list {
+    font-size: 14px;
+  }
+
+  .student-btn {
+    font-size: 15px;
+    padding: 11px 14px;
+  }
+
+  .alone-placeholder img {
+    max-height: 260px;
+  }
+
+  .vision-band {
+    padding: 32px 0;
+  }
+
+  .vision-placeholder {
+    min-height: 240px;
+  }
+
+  .vision-placeholder img {
+    height: 300px;
+    object-position: center;
+  }
+
+  .vision-copy h2 {
+    font-size: 34px;
+  }
+
+  .vision-copy p {
+    font-size: 18px;
+    margin: 0 auto;
+  }
+
+  .safety {
+    padding: 32px 0;
+  }
+
+  .safety h2 {
+    font-size: 34px;
+  }
+
+  .safety p {
+    font-size: 16px;
+    max-width: 100%;
+    padding: 0 8px;
+  }
+
+  .ethics-item {
+    min-height: 56px;
+    padding: 14px 18px;
+    font-size: 15px;
+    border-radius: 12px;
+  }
+
+  .ethics-mark {
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+    box-shadow: 0 0 0 8px #ffe5d0;
+    margin-right: 8px;
+  }
+  .ethics-item.inactive .ethics-mark {
+    box-shadow: 0 0 0 8px #e2e4e6;
+  }
+
+  .footer-row {
+    padding-top: 16px;
+  }
+
+  .footer-card {
+    border-radius: 18px;
+    padding: 24px 20px;
+  }
+
+  .footer-links {
+    font-size: 14px;
+    margin: 16px 0;
+  }
+
+  .footer-links .col {
+    gap: 8px;
+  }
+
+  .footer-right {
+    min-height: 260px;
+  }
+
+  .footer-right h3 {
+    font-size: 32px;
+  }
+
+  .footer-right .btn {
+    font-size: 15px;
+    height: 44px;
+  }
+
+  .footer-copy {
+    font-size: 12px;
+  }
+}
+
+/* ── Mobile (≤575.98px) ── */
+@media (max-width: 575.98px) {
+  .page-wrap {
+    padding: 0 12px 24px;
+  }
+
+  .wm-nav {
+    padding: 14px 0;
+  }
+
+  .wm-logo-image {
+    width: 100px;
+  }
+
+  .hero {
+    padding: 24px 0 16px;
+  }
+
+  .hero-title {
+    font-size: 32px;
+    line-height: 1.12;
+  }
+
+  .hero-copy {
+    font-size: 14px;
+    margin: 0 auto 20px;
+  }
+
+  .btn-primary-pill {
+    height: 48px;
+    font-size: 15px;
+    padding: 0 24px;
+  }
+
+  .hero-art-wrap {
+    height: 240px;
+  }
+
+  .highlight-banner {
+    font-size: 20px;
+    padding: 12px 14px;
+    border-radius: 12px;
+  }
+
+  .card-row {
+    margin-bottom: 20px;
+  }
+
+  .student-card,
+  .alone-card {
+    border-radius: 18px;
+    padding: 20px 16px;
+  }
+
+  .student-card h3,
+  .alone-card h3 {
+    font-size: 24px;
+  }
+
+  .student-card p {
+    font-size: 13px;
+  }
+
+  .student-list {
+    font-size: 13px;
+  }
+
+  .student-btn {
+    font-size: 14px;
+  }
+
+  .alone-placeholder img {
+    max-height: 220px;
+  }
+
+  .vision-band {
+    padding: 24px 0;
+  }
+
+  .vision-inner {
+    padding: 0 12px;
+  }
+
+  .vision-placeholder {
+    min-height: 200px;
+  }
+
+  .vision-placeholder img {
+    height: 240px;
+  }
+
+  .vision-copy h2 {
+    font-size: 28px;
+  }
+
+  .vision-copy p {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .safety {
+    padding: 24px 0;
+  }
+
+  .safety h2 {
+    font-size: 28px;
+  }
+
+  .safety p {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .ethics-list {
+    gap: 0;
+  }
+
+  .ethics-item {
+    min-height: 50px;
+    padding: 12px 14px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+
+  .ethics-mark {
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+    box-shadow: 0 0 0 6px #ffe5d0;
+    margin-right: 6px;
+  }
+  .ethics-item.inactive .ethics-mark {
+    box-shadow: 0 0 0 6px #e2e4e6;
+  }
+
+  .footer-row {
+    padding-top: 12px;
+  }
+
+  .footer-card {
+    border-radius: 16px;
+    padding: 20px 16px;
+  }
+
+  .footer-left {
+    border-width: 1.5px;
+  }
+
+  .footer-links {
+    font-size: 13px;
+    margin: 14px 0;
+  }
+
+  .footer-right {
+    min-height: 240px;
+  }
+
+  .footer-right h3 {
+    font-size: 28px;
+    line-height: 1.2;
+  }
+
+  .footer-right .btn {
+    height: 42px;
+    font-size: 14px;
+  }
+
+  .footer-copy {
+    font-size: 11px;
+  }
+}
+
+/* ── Extra small mobile (≤399.98px) ── */
+@media (max-width: 399.98px) {
+  .page-wrap {
+    padding: 0 10px 20px;
+  }
+
+  .wm-logo-image {
+    width: 90px;
+  }
+
+  .hero-title {
+    font-size: 28px;
+  }
+
+  .hero-copy {
+    font-size: 13px;
+  }
+
+  .btn-primary-pill {
+    height: 44px;
+    font-size: 14px;
+    padding: 0 20px;
+  }
+
+  .hero-art-wrap {
+    height: 200px;
+  }
+
+  .highlight-banner {
+    font-size: 18px;
+    padding: 10px 12px;
+  }
+
+  .student-card h3,
+  .alone-card h3 {
+    font-size: 22px;
+  }
+
+  .vision-copy h2 {
+    font-size: 24px;
+  }
+
+  .vision-copy p {
+    font-size: 14px;
+  }
+
+  .safety h2 {
+    font-size: 24px;
+  }
+
+  .safety p {
+    font-size: 14px;
+  }
+
+  .ethics-item {
+    font-size: 13px;
+    padding: 10px 12px;
+    min-height: 44px;
+  }
+
+  .footer-right h3 {
+    font-size: 24px;
+  }
+}

@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use GuzzleHttp\Client;
+use Illuminate\Support\Facades\Http;
+use App\Traits\ZoomTrait;
+use App\Traits\ApiResponseTrait;
+
+class ZoomController extends Controller
+{
+    use ZoomTrait,ApiResponseTrait;
+
+   public function getZoomAccessToken()
+    {
+        $client = new Client();
+        $response = $client->post('https://zoom.us/oauth/token', [
+            'headers' => [
+                'Authorization' => 'Basic ' . base64_encode(config('services.zoom.client_id') . ':' . config('services.zoom.client_secret')),
+            ],
+            'form_params' => [
+                'grant_type' => 'account_credentials',
+                'account_id' => config('services.zoom.account_id'),
+            ],
+        ]);
+
+        $data = json_decode($response->getBody(), true);
+        return $data['access_token'] ?? null;
+    }
+
+
+
+    public function createZoomMeeting(Request $req )
+    {
+        $token = $this->getZoomAccessToken();
+        $topic = $req->topic;
+        $startTime = $req->startTime;
+        $duration = $req->duration;
+
+        $response = Http::withToken($token)
+            ->post("https://api.zoom.us/v2/users/me/meetings", [
+                "topic" => $topic,
+                "type" => 2, // scheduled meeting
+                "start_time" => $startTime, // format: "2025-09-15T12:00:00Z"
+                "duration" => $duration, // in minutes
+                "timezone" => "Asia/Kolkata",
+                "settings" => [
+                    "host_video" => true,
+                    "participant_video" => true,
+                    "join_before_host" => false,
+                    "mute_upon_entry" => true,
+                    "waiting_room" => true,
+                ],
+            ]);
+
+        $arraydata =  $response->json();
+        $data['zoomdata'] = $this->saveMettings($arraydata);
+
+        return redirect()->route('admin.calenderview')->with('success','New Event Added');
+      
+    }
+
+    public function calenderview(Request $req){
+   
+        if( isset($req->start_date)){
+            $data = $this->getAllMeeting(['start_date' => $req->start_date]);
+            return $this->successResponse($data);
+        }
+        $data['zoomdata'] = $this->getAllMeeting();
+        return view('admin.calender')->with($data);
+    }
+
+    public function createZoomMeetingwithParams( $bookingdata = [] )
+    {
+        if(empty($bookingdata)){
+            return redirect()->route('home');
+        }
+
+        $token = $this->getZoomAccessToken();
+        $topic = $bookingdata['topic'];
+        $startTime =  $bookingdata['startTime'];
+        $duration = $bookingdata['duration'];
+        
+        $response = Http::withToken($token)
+            ->post("https://api.zoom.us/v2/users/me/meetings", [
+                "topic" => $topic,
+                "type" => 2, // scheduled meeting
+                "start_time" => $startTime, // format: "2025-09-15T12:00:00Z"
+                "duration" => $duration, // in minutes
+                "timezone" => "Asia/Kolkata",
+                "settings" => [
+                    "host_video" => true,
+                    "participant_video" => true,
+                    "join_before_host" => false,
+                    "mute_upon_entry" => true,
+                    "waiting_room" => true,
+                ],
+            ]);
+
+        $arraydata =  $response->json();
+        $arraydata['booking_id'] = $bookingdata['booking_id'];
+        $arraydata['user_id'] = $bookingdata['user_id'];
+
+        $data['zoomdata'] = $this->saveMettingsAuto($arraydata);
+
+        return $data['zoomdata'];
+
+      
+    }
+
+
+}
+
+

@@ -1,0 +1,12 @@
+[30-Nov-2025 19:44:55 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function env() in /home2/gbytesof/public_html/webvire.com/therapy/config/database.php:19
+Stack trace:
+#0 {main}
+  thrown in /home2/gbytesof/public_html/webvire.com/therapy/config/database.php on line 19
+[30-Nov-2025 19:44:55 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function env() in /home2/gbytesof/public_html/webvire.com/therapy/config/app.php:16
+Stack trace:
+#0 {main}
+  thrown in /home2/gbytesof/public_html/webvire.com/therapy/config/app.php on line 16
+[30-Nov-2025 19:44:55 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function env() in /home2/gbytesof/public_html/webvire.com/therapy/config/mail.php:17
+Stack trace:
+#0 {main}
+  thrown in /home2/gbytesof/public_html/webvire.com/therapy/config/mail.php on line 17
