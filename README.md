@@ -23,7 +23,7 @@ WellMindly is a modern mental wellness and wellbeing support platform designed t
 - Bootstrap / Tailwind (if applicable)
 
 ### Backend
-- PHP / Laravel / CodeIgniter (update accordingly)
+- PHP Laravel  (update accordingly)
 - MySQL Database
 
 ## Installation
